@@ -1,0 +1,104 @@
+services:
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    environment:
+      PORT: 8080
+      USER_SERVICE_URL: http://user-service:3001
+      ORDER_SERVICE_URL: http://order-service:3002
+      NOTIFICATION_SERVICE_URL: http://notification-service:3003
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-service
+      - order-service
+      - notification-service
+
+  user-service:
+    build:
+      context: ./services/user-service
+    container_name: user-service
+    environment:
+      PORT: 3001
+      DB_HOST: user-db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: users_db
+    depends_on:
+      - user-db
+
+  order-service:
+    build:
+      context: ./services/order-service
+    container_name: order-service
+    environment:
+      PORT: 3002
+      DB_HOST: order-db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: orders_db
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      ORDER_EVENTS_EXCHANGE: orders.events
+      ORDER_CREATED_ROUTING_KEY: order.created
+    depends_on:
+      - order-db
+      - rabbitmq
+
+  notification-service:
+    build:
+      context: ./services/notification-service
+    container_name: notification-service
+    environment:
+      PORT: 3003
+      MONGODB_URI: mongodb://notification-db:27017/notifications_db
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      ORDER_EVENTS_EXCHANGE: orders.events
+      ORDER_CREATED_ROUTING_KEY: order.created
+      NOTIFICATION_QUEUE: notification.order.created
+    depends_on:
+      - notification-db
+      - rabbitmq
+
+  user-db:
+    image: postgres:16-alpine
+    container_name: user-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: users_db
+    volumes:
+      - user_db_data:/var/lib/postgresql/data
+
+  order-db:
+    image: postgres:16-alpine
+    container_name: order-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: orders_db
+    volumes:
+      - order_db_data:/var/lib/postgresql/data
+
+  notification-db:
+    image: mongo:7
+    container_name: notification-db
+    volumes:
+      - notification_db_data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "15672:15672"
+      - "5672:5672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+volumes:
+  user_db_data:
+  order_db_data:
+  notification_db_data:
+  rabbitmq_data:

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Microservices Test Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">Lab 5 Task</p>
+        <h1>Microservices Test Console</h1>
+        <p class="subtitle">
+          Exercise the API Gateway and watch the event-driven flow from order creation to notification persistence.
+        </p>
+        <div class="hero-actions">
+          <button id="refresh-all" class="primary">Refresh Everything</button>
+          <button id="health-check" class="ghost">Health Check</button>
+        </div>
+        <pre id="health-output" class="status-panel">Waiting for health check...</pre>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Create User</h2>
+            <span>POST /users</span>
+          </div>
+          <form id="user-form" class="stack">
+            <label>
+              Name
+              <input name="name" type="text" placeholder="Alice" required />
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" placeholder="alice@example.com" required />
+            </label>
+            <button type="submit" class="primary">Create User</button>
+          </form>
+          <pre id="user-output" class="output">No user created yet.</pre>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Create Order</h2>
+            <span>POST /orders</span>
+          </div>
+          <form id="order-form" class="stack">
+            <label>
+              User ID
+              <input name="userId" type="number" min="1" placeholder="1" required />
+            </label>
+            <label>
+              Product
+              <input name="product" type="text" placeholder="Laptop" required />
+            </label>
+            <label>
+              Quantity
+              <input name="quantity" type="number" min="1" placeholder="2" required />
+            </label>
+            <button type="submit" class="primary">Create Order</button>
+          </form>
+          <pre id="order-output" class="output">No order created yet.</pre>
+        </article>
+      </section>
+
+      <section class="grid bottom-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Users</h2>
+            <button id="load-users" class="ghost small">Refresh</button>
+          </div>
+          <pre id="users-list" class="output">[]</pre>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Orders</h2>
+            <button id="load-orders" class="ghost small">Refresh</button>
+          </div>
+          <pre id="orders-list" class="output">[]</pre>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>Notifications</h2>
+            <button id="load-notifications" class="ghost small">Refresh</button>
+          </div>
+          <pre id="notifications-list" class="output">[]</pre>
+        </article>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+
